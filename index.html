@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RONDAS QR - Câmera</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f3f5;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 420px;
+      margin: 30px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 15px;
+      background: #17365d;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    video {
+      width: 100%;
+      margin-top: 15px;
+      border-radius: 8px;
+    }
+
+    #mensagem {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>RONDAS QR</h2>
+    <p>Teste de acesso à câmera</p>
+
+    <button type="button" onclick="abrirCamera()">
+      ABRIR CÂMERA
+    </button>
+
+    <video id="camera" autoplay playsinline></video>
+
+    <div id="mensagem">
+      Toque no botão para iniciar.
+    </div>
+  </div>
+
+  <script>
+    let fluxoCamera = null;
+
+    async function abrirCamera() {
+      const video = document.getElementById("camera");
+      const mensagem = document.getElementById("mensagem");
+
+      try {
+        mensagem.textContent = "Solicitando acesso à câmera...";
+
+        fluxoCamera = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+
+        video.srcObject = fluxoCamera;
+
+        mensagem.textContent = "Câmera aberta com sucesso!";
+      } catch (erro) {
+        mensagem.textContent =
+          "Erro ao abrir câmera: " + erro.name + " - " + erro.message;
+      }
+    }
+  </script>
+</body>
+</html>

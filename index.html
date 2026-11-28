@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RONDAS QR - Câmera</title>
+  <title>RONDAS QR - Leitor</title>
 
   <style>
     body {
@@ -33,15 +33,14 @@
       font-size: 16px;
     }
 
-    video {
-      width: 100%;
-      margin-top: 15px;
-      border-radius: 8px;
+    #leitorQR {
+      margin-top: 20px;
     }
 
     #mensagem {
       margin-top: 15px;
       font-weight: bold;
+      overflow-wrap: anywhere;
     }
   </style>
 </head>
@@ -49,40 +48,59 @@
 <body>
   <div class="container">
     <h2>RONDAS QR</h2>
-    <p>Teste de acesso à câmera</p>
+    <p>Leitura dos pontos de ronda</p>
 
-    <button type="button" onclick="abrirCamera()">
-      ABRIR CÂMERA
+    <button type="button" onclick="iniciarLeitorQR()">
+      INICIAR LEITURA QR
     </button>
 
-    <video id="camera" autoplay playsinline></video>
+    <div id="leitorQR"></div>
 
     <div id="mensagem">
-      Toque no botão para iniciar.
+      Toque no botão para ler um QR Code.
     </div>
   </div>
 
-  <script>
-    let fluxoCamera = null;
+  <script src="https://unpkg.com/html5-qrcode"></script>
 
-    async function abrirCamera() {
-      const video = document.getElementById("camera");
+  <script>
+    let leitorQR = null;
+
+    async function iniciarLeitorQR() {
       const mensagem = document.getElementById("mensagem");
 
+      if (typeof Html5Qrcode === "undefined") {
+        mensagem.textContent =
+          "Leitor QR não carregou. Verifique a internet.";
+        return;
+      }
+
+      mensagem.textContent = "Iniciando leitor QR...";
+
+      leitorQR = new Html5Qrcode("leitorQR");
+
       try {
-        mensagem.textContent = "Solicitando acesso à câmera...";
+        await leitorQR.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: { width: 250, height: 250 }
+          },
+          async function(qrCode) {
+            mensagem.textContent =
+              "QR Code identificado: " + qrCode;
 
-        fluxoCamera = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
-          audio: false
-        });
+            await leitorQR.stop();
+          },
+          function() {}
+        );
 
-        video.srcObject = fluxoCamera;
-
-        mensagem.textContent = "Câmera aberta com sucesso!";
+        mensagem.textContent =
+          "Câmera ativa. Aponte para o QR Code.";
       } catch (erro) {
         mensagem.textContent =
-          "Erro ao abrir câmera: " + erro.name + " - " + erro.message;
+          "Erro ao abrir câmera: " +
+          erro.name + " - " + erro.message;
       }
     }
   </script>

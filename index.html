@@ -59,6 +59,25 @@
     <div id="mensagem">
       Toque no botão para ler um QR Code.
     </div>
+    <h3>Foto de comprovação</h3>
+
+<button type="button" onclick="iniciarCameraFoto()">
+  LIGAR CÂMERA PARA FOTO
+</button>
+
+<video id="cameraFoto"
+       autoplay
+       playsinline
+       style="width:100%; max-width:350px;">
+</video>
+
+<button type="button" onclick="capturarFoto()">
+  TIRAR FOTO
+</button>
+
+<canvas id="fotoCapturada" style="display:none;"></canvas>
+
+<div id="mensagemFoto"></div>
   </div>
 
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>

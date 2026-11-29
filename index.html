@@ -67,50 +67,50 @@
     let leitorQR = null;
 
     async function iniciarLeitorQR() {
-      const mensagem = document.getElementById("mensagem");
+  const mensagem = document.getElementById("mensagem");
 
-      if (typeof Html5Qrcode === "undefined") {
+  if (typeof Html5Qrcode === "undefined") {
+    mensagem.textContent =
+      "Leitor QR não carregou. Verifique a internet.";
+    return;
+  }
+
+  mensagem.textContent = "Iniciando leitor QR...";
+
+  leitorQR = new Html5Qrcode("leitorQR");
+
+  try {
+    await leitorQR.start(
+      { facingMode: "environment" },
+      {
+        fps: 10,
+        qrbox: { width: 250, height: 250 }
+      },
+      async function(qrCode) {
         mensagem.textContent =
-          "Leitor QR não carregou. Verifique a internet.";
-        return;
-      }
+          "QR Code identificado: " + qrCode;
 
-      mensagem.textContent = "Iniciando leitor QR...";
+        await leitorQR.stop();
 
-      leitorQR = new Html5Qrcode("leitorQR");
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage(
+            {
+              tipo: "QR_IDENTIFICADO",
+              qrCode: qrCode
+            },
+            "*"
+          );
+        }
+      },
+      function() {}
+    );
 
-      try {
-        await leitorQR.start(
-          { facingMode: "environment" },
-          {
-            fps: 10,
-            qrbox: { width: 250, height: 250 }
-          },
-          async function(qrCode) {
-            mensagem.textContent =
-              "QR Code identificado: " + qrCode;
+    mensagem.textContent =
+      "Câmera ativa. Aponte para o QR Code.";
 
-            await leitorQR.stop();
-            if (window.opener && !window.opener.closed) {
-  window.opener.postMessage(
-    {
-      tipo: "QR_IDENTIFICADO",
-      qrCode: qrCode
-    },
-    "*"
-  );
+  } catch (erro) {
+    mensagem.textContent =
+      "Erro ao abrir câmera: " +
+      erro.name + " - " + erro.message;
+  }
 }
-          function() {}
-        );
-
-        mensagem.textContent =
-          "Câmera ativa. Aponte para o QR Code.";
-      } catch (erro) {
-        mensagem.textContent =
-          "Erro ao abrir câmera: " +
-          erro.name + " - " + erro.message;
-      }
-    }
-  </script>
-</body>
-</html>

@@ -125,7 +125,15 @@ function capturarFoto() {
   contexto.drawImage(video, 0, 0);
 
   fotoBase64 = canvas.toDataURL("image/jpeg", 0.7).split(",")[1];
-
+if (window.opener && !window.opener.closed) {
+  window.opener.postMessage(
+    {
+      tipo: "FOTO_CAPTURADA",
+      foto: fotoBase64
+    },
+    "*"
+  );
+}
   mensagem.textContent = "Foto capturada com sucesso.";
 }
 

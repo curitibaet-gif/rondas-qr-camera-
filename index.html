@@ -84,6 +84,50 @@
 
   <script>
     let leitorQR = null;
+    let cameraFotoStream = null;
+let fotoBase64 = "";
+
+async function iniciarCameraFoto() {
+  const video = document.getElementById("cameraFoto");
+  const mensagem = document.getElementById("mensagemFoto");
+
+  try {
+    cameraFotoStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" },
+      audio: false
+    });
+
+    video.srcObject = cameraFotoStream;
+    await video.play();
+
+    mensagem.textContent = "Câmera pronta para fotografia.";
+
+  } catch (erro) {
+    mensagem.textContent =
+      "Erro ao abrir câmera: " + erro.message;
+  }
+}
+
+function capturarFoto() {
+  const video = document.getElementById("cameraFoto");
+  const canvas = document.getElementById("fotoCapturada");
+  const mensagem = document.getElementById("mensagemFoto");
+
+  if (!cameraFotoStream || !video.videoWidth) {
+    mensagem.textContent = "Ligue a câmera antes de tirar a foto.";
+    return;
+  }
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  const contexto = canvas.getContext("2d");
+  contexto.drawImage(video, 0, 0);
+
+  fotoBase64 = canvas.toDataURL("image/jpeg", 0.7).split(",")[1];
+
+  mensagem.textContent = "Foto capturada com sucesso.";
+}
 
     async function iniciarLeitorQR() {
   const mensagem = document.getElementById("mensagem");
